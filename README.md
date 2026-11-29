@@ -35,6 +35,18 @@ O iPhone (e a maioria dos navegadores) só toca som depois de um toque da pessoa
 
 Para mudar data, horário, local ou o número do WhatsApp, edite `js/config.js` (e os textos correspondentes no `index.html`).
 
+## Envio dos convites (rota oculta)
+
+`/enviar` (ex.: https://linarosa-pi.vercel.app/enviar) é uma página só para quem envia os convites. Não tem link no convite e não aparece em buscadores.
+
+- Digita os nomes (e o WhatsApp, opcional) e a mensagem sai pronta, com os nomes em negrito e o link do convite no final.
+- "Enviar no WhatsApp" abre a conversa já escrita; sem telefone, o WhatsApp deixa escolher o contato.
+- Lista de convidados com "faltam enviar" e "enviados", e opção de colar vários nomes de uma vez (um por linha, telefone opcional no fim).
+- O texto da mensagem pode ser editado (`{nomes}` e `{vocês}`, que vira "você" quando é uma pessoa só).
+- Não usa servidor: a lista fica salva no aparelho de quem usa.
+
+Arquivos: `enviar/index.html`, `enviar/enviar.css`, `enviar/enviar.js`.
+
 ## Capa de compartilhamento
 
 A imagem que aparece ao compartilhar o link (WhatsApp, Instagram etc.) é `assets/capa.jpg`, gerada a partir de `social/capa.html`. Para regenerá-la depois de mudar a arte, com o servidor local rodando:
