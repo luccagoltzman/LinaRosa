@@ -33,7 +33,21 @@ export function initRsvp() {
     return lines.join("\n");
   }
 
-  const whatsappUrl = text => `https://wa.me/${EVENT.whatsapp}?text=${encodeURIComponent(text)}`;
+  // No celular, o link do aplicativo (whatsapp://) abre o app direto; o wa.me
+  // às vezes cai no WhatsApp Web. No computador fica o wa.me, que funciona
+  // mesmo sem o app instalado.
+  const isMobile = matchMedia("(pointer: coarse)").matches;
+  const whatsappUrl = text => {
+    const msg = encodeURIComponent(text);
+    return isMobile
+      ? `whatsapp://send?phone=${EVENT.whatsapp}&text=${msg}`
+      : `https://wa.me/${EVENT.whatsapp}?text=${msg}`;
+  };
+
+  const openWhatsApp = url => {
+    if (isMobile) location.href = url;
+    else window.open(url, "_blank", "noopener");
+  };
 
   /* ---------- Tela de agradecimento ---------- */
   function showThanks(d, url) {
@@ -44,7 +58,9 @@ export function initRsvp() {
     $("[data-thanks-msg]").textContent = d.going
       ? `Seu lugar já está reservado com carinho. ${retry} para enviar a confirmação.`
       : `Sentiremos sua falta. Seu carinho chegará até ela. ${retry}.`;
-    $("[data-thanks-wa]").href = url;
+    const again = $("[data-thanks-wa]");
+    again.href = url;
+    if (isMobile) again.removeAttribute("target"); // link do app não abre em nova aba
 
     form.hidden = true;
     thanks.classList.add("show");
@@ -78,7 +94,7 @@ export function initRsvp() {
     const data = { name, going: isGoing(), note: form.recado.value.trim() };
     const url = whatsappUrl(buildMessage(data));
 
-    window.open(url, "_blank", "noopener");
+    openWhatsApp(url);
     save(data);
     showThanks(data, url);
   });

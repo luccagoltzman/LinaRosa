@@ -3,7 +3,11 @@
 // aparelho a lista de convidados e quem já recebeu. Não usa servidor.
 
 const STORAGE = "lina85-envio";
-const INVITE_URL = `${location.origin}/`;
+
+// Endereço enviado aos convidados. É um caminho próprio (/convite) para o
+// WhatsApp gerar uma prévia nova, com a capa, em vez de reaproveitar a prévia
+// antiga (sem imagem) que ele guardou do endereço principal.
+const INVITE_URL = `${location.origin}/convite`;
 
 const DEFAULT_TEMPLATE =
   "*{nomes}*\n\n" +
@@ -67,14 +71,14 @@ function formatPhone(intl) {
     : `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
 }
 
-const whatsappUrl = (phone, text) =>
-  `https://wa.me/${phone || ""}?text=${encodeURIComponent(text)}`;
+// Link do aplicativo (whatsapp://), que abre o app direto — o wa.me é um link
+// de site e às vezes cai no WhatsApp Web.
+const whatsappAppUrl = (phone, text) =>
+  `whatsapp://send?${phone ? `phone=${phone}&` : ""}text=${encodeURIComponent(text)}`;
 
 /* ---------- Ações ---------- */
 function openWhatsApp(guest) {
-  const url = whatsappUrl(guest.tel, buildMessage(guest.nomes));
-  const win = window.open(url, "_blank", "noopener");
-  if (!win) location.href = url; // alguns navegadores bloqueiam a nova aba
+  location.href = whatsappAppUrl(guest.tel, buildMessage(guest.nomes));
   markSent(guest, true);
 }
 
