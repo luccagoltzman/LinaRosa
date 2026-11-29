@@ -26,11 +26,18 @@
 }
 
 /* ---------- Loader (contador 0 → 85) ---------- */
+/* A abertura cobre a tela inteira e "segura" todos os toques: no iPhone,
+   overflow: hidden não impede a rolagem por toque, então sem isso a página
+   de baixo rolava enquanto a pessoa tentava tocar no selo. */
 .loader {
   position: fixed;
   inset: 0;
   z-index: 100;
-  pointer-events: none;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .loader-panels {
@@ -102,7 +109,6 @@
 
 /* Quando o selo aparece, a tela inteira vira área de toque */
 .loader.is-ready {
-  pointer-events: auto;
   cursor: pointer;
 }
 
@@ -194,8 +200,12 @@
   transition: filter .6s var(--ease);
 }
 
-.seal:hover .seal-halo {
-  filter: brightness(.94) saturate(1.3);
+/* Só em aparelhos com mouse: no iPhone, efeitos de hover podem "gastar" o
+   primeiro toque */
+@media (hover: hover) {
+  .seal:hover .seal-halo {
+    filter: brightness(.94) saturate(1.3);
+  }
 }
 
 .seal-mono {

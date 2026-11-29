@@ -40,8 +40,38 @@ function prepareHero() {
    Loader: contador 0 → 85 e painéis subindo em ordem aleatória
    ========================================================================== */
 function playLoader(onOpen, onDone) {
+  const loader = $("[data-loader]");
   const counter = { value: 0 };
   const countEl = $(".loader-count");
+  let tapped = false;      // a pessoa já tocou
+  let counterDone = false; // o contador já chegou a 85
+  let opening = false;
+
+  // Enquanto a abertura está na tela, nada rola por baixo dela.
+  const block = e => e.preventDefault();
+  loader.addEventListener("touchmove", block, { passive: false });
+  loader.addEventListener("wheel", block, { passive: false });
+
+  const open = () => {
+    if (opening) return;
+    opening = true;
+    loader.classList.remove("is-ready");
+    breakSeal(onDone);
+  };
+
+  // O toque é aceito a qualquer momento — até durante o contador.
+  // A música começa já no toque (exigência do iPhone); a abertura acontece
+  // assim que o contador termina.
+  const onTap = e => {
+    if (e.type === "touchend") e.preventDefault(); // evita o "click" duplicado
+    if (!tapped) {
+      tapped = true;
+      onOpen();
+    }
+    if (counterDone) open();
+  };
+  loader.addEventListener("touchend", onTap, { passive: false });
+  loader.addEventListener("click", onTap);
 
   gsap.timeline({ delay: .2 })
     .to(counter, {
@@ -52,20 +82,23 @@ function playLoader(onOpen, onDone) {
     }, 0)
     .to(".loader-bar i", { scaleX: 1, duration: 2.1, ease: "power4.inOut" }, 0)
     .add(scrollToTop)
-    .add(() => showOpener(onOpen, onDone), "+=.2");
+    .add(() => {
+      counterDone = true;
+      if (tapped) open();        // já tocou: abre direto
+      else showOpener(loader);   // senão, mostra o selo e espera o toque
+    }, "+=.2");
 }
 
 /* ==========================================================================
    Abertura: selo de cera "toque para abrir"
    O iPhone só deixa tocar som depois de um toque; o selo é esse toque.
    ========================================================================== */
-function showOpener(onOpen, onDone) {
-  const loader = $("[data-loader]");
+function showOpener(loader) {
   const opener = $("[data-opener]");
-  const button = $("[data-open-btn]");
   const hint = splitText($("[data-opener-hint]"), { mask: true });
 
   opener.hidden = false;
+  loader.classList.add("is-ready");
 
   gsap.timeline()
     // O contador se dissolve…
@@ -76,23 +109,13 @@ function showOpener(onOpen, onDone) {
     .from(".seal-ring", { scale: .85, opacity: 0, rotate: -60, duration: 1.8, ease: "expo.out" }, "<")
     .from(".seal-wax", { scale: .3, opacity: 0, rotate: -25, duration: 1.3, ease: "back.out(1.6)" }, "<.1")
     .from(hint, { yPercent: 110, duration: 1, ease: "rm", stagger: .025 }, "<.5")
-    .from("[data-opener-sub]", { opacity: 0, y: 10, duration: .9, ease: "expo.out" }, "<.4")
-    .add(() => {
-      loader.classList.add("is-ready");
-      button.focus({ preventScroll: true });
-    }, "<");
-
-  // Toque em qualquer lugar da tela (ou Enter no selo) abre o convite.
-  const open = () => {
-    loader.classList.remove("is-ready");
-    loader.removeEventListener("click", open);
-    onOpen(); // precisa acontecer dentro do toque para o iPhone liberar o som
-    breakSeal(onDone);
-  };
-  loader.addEventListener("click", open);
+    .from("[data-opener-sub]", { opacity: 0, y: 10, duration: .9, ease: "expo.out" }, "<.4");
 }
 
 function breakSeal(onDone) {
+  // Interrompe a entrada do selo, caso a pessoa toque antes dela terminar.
+  gsap.killTweensOf([".seal-halo", ".seal-ring", ".seal-wax", "[data-opener-hint] .c", "[data-opener-sub]"]);
+
   gsap.timeline()
     .to(".seal-pulse, .seal-halo", { opacity: 0, duration: .3 })
     // O selo afunda um pouco, como ao ser pressionado…
@@ -106,6 +129,7 @@ function breakSeal(onDone) {
     // Os painéis sobem e revelam o convite.
     .to(".loader-panel", { yPercent: -101, duration: 1.2, ease: "rm", stagger: { amount: .3, from: "random" } }, 1.1)
     .add(() => {
+      scrollToTop(); // garante que o convite abra no topo
       document.body.classList.remove("is-loading");
       onDone();
     }, 1.3)
