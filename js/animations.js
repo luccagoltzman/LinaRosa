@@ -52,13 +52,63 @@ function playLoader(onOpen, onDone) {
     }, 0)
     .to(".loader-bar i", { scaleX: 1, duration: 2.1, ease: "power4.inOut" }, 0)
     .add(scrollToTop)
-    .add(onOpen)
-    .to(".loader-inner", { yPercent: -30, opacity: 0, duration: .9, ease: "rm" }, "+=.25")
-    .to(".loader-panel", { yPercent: -101, duration: 1.2, ease: "rm", stagger: { amount: .3, from: "random" } }, "-=.55")
+    .add(() => showOpener(onOpen, onDone), "+=.2");
+}
+
+/* ==========================================================================
+   Abertura: selo de cera "toque para abrir"
+   O iPhone só deixa tocar som depois de um toque; o selo é esse toque.
+   ========================================================================== */
+function showOpener(onOpen, onDone) {
+  const loader = $("[data-loader]");
+  const opener = $("[data-opener]");
+  const button = $("[data-open-btn]");
+  const hint = splitText($("[data-opener-hint]"), { mask: true });
+
+  opener.hidden = false;
+
+  gsap.timeline()
+    // O contador se dissolve…
+    .to("[data-counter]", { opacity: 0, scale: .92, filter: "blur(6px)", duration: .8, ease: "power2.in" })
+    .set("[data-counter]", { visibility: "hidden" })
+    // …e o selo surge, girando levemente até assentar.
+    .from(".seal-halo", { scale: .4, opacity: 0, duration: 1.6, ease: "expo.out" }, "-=.25")
+    .from(".seal-ring", { scale: .85, opacity: 0, rotate: -60, duration: 1.8, ease: "expo.out" }, "<")
+    .from(".seal-wax", { scale: .3, opacity: 0, rotate: -25, duration: 1.3, ease: "back.out(1.6)" }, "<.1")
+    .from(hint, { yPercent: 110, duration: 1, ease: "rm", stagger: .025 }, "<.5")
+    .from("[data-opener-sub]", { opacity: 0, y: 10, duration: .9, ease: "expo.out" }, "<.4")
+    .add(() => {
+      loader.classList.add("is-ready");
+      button.focus({ preventScroll: true });
+    }, "<");
+
+  // Toque em qualquer lugar da tela (ou Enter no selo) abre o convite.
+  const open = () => {
+    loader.classList.remove("is-ready");
+    loader.removeEventListener("click", open);
+    onOpen(); // precisa acontecer dentro do toque para o iPhone liberar o som
+    breakSeal(onDone);
+  };
+  loader.addEventListener("click", open);
+}
+
+function breakSeal(onDone) {
+  gsap.timeline()
+    .to(".seal-pulse, .seal-halo", { opacity: 0, duration: .3 })
+    // O selo afunda um pouco, como ao ser pressionado…
+    .to(".seal-wax", { scale: .92, duration: .18, ease: "power2.out" }, 0)
+    // …e então se abre em luz.
+    .to(".seal-wax", { scale: 1.6, opacity: 0, rotate: 12, filter: "blur(4px)", duration: .9, ease: "power3.in" }, .18)
+    .to(".seal-ring", { scale: 1.35, opacity: 0, duration: 1, ease: "power2.in" }, .1)
+    .to(["[data-opener-hint]", "[data-opener-sub]"], { y: -16, opacity: 0, duration: .6, ease: "power2.in", stagger: .06 }, .1)
+    .fromTo("[data-flash]", { scale: 0, opacity: 0 }, { scale: 60, opacity: .9, duration: .9, ease: "power2.out" }, .4)
+    .to("[data-flash]", { opacity: 0, duration: .6, ease: "power1.out" }, 1.0)
+    // Os painéis sobem e revelam o convite.
+    .to(".loader-panel", { yPercent: -101, duration: 1.2, ease: "rm", stagger: { amount: .3, from: "random" } }, 1.1)
     .add(() => {
       document.body.classList.remove("is-loading");
       onDone();
-    }, "-=1.05")
+    }, 1.3)
     .add(() => $(".loader").remove());
 }
 

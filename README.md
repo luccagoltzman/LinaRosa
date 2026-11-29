@@ -31,7 +31,7 @@ js/
 
 `assets/canon-in-d.mp3` — "Canon in D Major" (Pachelbel), gravação de Kevin MacLeod ([incompetech.com](https://incompetech.com)), licenciada sob [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Fonte: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Canon_in_D_Major_(ISRC_USUAN1100301).mp3). O crédito aparece na seção de música do convite, como a licença exige.
 
-A música tenta tocar sozinha quando o convite abre. Quando o navegador bloqueia som automático (o que acontece na maioria dos celulares), ela começa no primeiro toque da pessoa em qualquer lugar da página.
+O iPhone (e a maioria dos navegadores) só toca som depois de um toque da pessoa. Por isso o convite abre com um selo de cera "Toque para abrir": o toque rompe o selo, inicia a música e revela o convite. Se mesmo assim o som for bloqueado, a música começa no próximo toque em qualquer lugar da página.
 
 Para mudar data, horário, local ou o número do WhatsApp, edite `js/config.js` (e os textos correspondentes no `index.html`).
 

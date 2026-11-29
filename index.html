@@ -43,19 +43,74 @@
 
 <div class="grain" aria-hidden="true"></div>
 
-<!-- LOADER: contador de 0 a 85 + painéis que sobem em ordem aleatória -->
-<div class="loader" aria-hidden="true">
-  <div class="loader-panels">
+<!-- LOADER: contador de 0 a 85 → selo de cera "toque para abrir" (o toque libera
+     a música no iPhone) → o selo se rompe e os painéis sobem -->
+<div class="loader" data-loader>
+  <div class="loader-panels" aria-hidden="true">
     <div class="loader-panel"></div><div class="loader-panel"></div><div class="loader-panel"></div>
     <div class="loader-panel"></div><div class="loader-panel"></div><div class="loader-panel"></div>
   </div>
+
   <div class="loader-inner">
-    <div>
-      <div class="loader-count">0</div>
-      <div class="loader-bar"><i></i></div>
-      <div class="eyebrow loader-label">anos de história</div>
+    <div class="loader-stage">
+      <div class="loader-counter" data-counter aria-hidden="true">
+        <div class="loader-count">0</div>
+        <div class="loader-bar"><i></i></div>
+        <div class="eyebrow loader-label">anos de história</div>
+      </div>
+
+      <div class="opener" data-opener hidden>
+        <button class="seal" type="button" data-open-btn aria-label="Abrir o convite">
+          <span class="seal-halo" aria-hidden="true"></span>
+          <span class="seal-pulse" aria-hidden="true"></span>
+
+          <!-- Texto girando em volta do selo -->
+          <svg class="seal-ring" viewBox="0 0 220 220" aria-hidden="true">
+            <defs>
+              <path id="seal-ring-path" d="M110,110 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/>
+            </defs>
+            <circle cx="110" cy="110" r="104" fill="none" stroke="currentColor" stroke-width=".6" opacity=".55"/>
+            <text>
+              <textPath href="#seal-ring-path" textLength="572" lengthAdjust="spacing">LINA ROSA ✦ 85 ANOS ✦ 14 DE DEZEMBRO ✦ 2026 ✦</textPath>
+            </text>
+          </svg>
+
+          <!-- Cera com borda irregular -->
+          <svg class="seal-wax" viewBox="0 0 140 140" aria-hidden="true">
+            <defs>
+              <radialGradient id="wax-fill" cx="38%" cy="32%" r="75%">
+                <stop offset="0" stop-color="#d98a82"/>
+                <stop offset=".55" stop-color="#b85a52"/>
+                <stop offset="1" stop-color="#8e4038"/>
+              </radialGradient>
+              <filter id="wax-edge" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7"/>
+                <feDisplacementMap in="SourceGraphic" scale="9"/>
+              </filter>
+              <filter id="wax-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#6b2f29" flood-opacity=".35"/>
+              </filter>
+            </defs>
+            <g filter="url(#wax-shadow)">
+              <circle cx="70" cy="70" r="58" fill="url(#wax-fill)" filter="url(#wax-edge)"/>
+            </g>
+            <circle cx="70" cy="70" r="44" fill="none" stroke="#f6dcd6" stroke-opacity=".45" stroke-width="1"/>
+            <circle cx="70" cy="70" r="40" fill="none" stroke="#6b2f29" stroke-opacity=".25" stroke-width="1"/>
+            <ellipse cx="52" cy="46" rx="18" ry="9" fill="#fff" opacity=".14" transform="rotate(-30 52 46)"/>
+            <text class="seal-mono" x="70" y="84" text-anchor="middle">LR</text>
+          </svg>
+        </button>
+
+        <p class="opener-hint" data-opener-hint>Toque para abrir</p>
+        <span class="eyebrow opener-sub" data-opener-sub>
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13 1.5v9.2a2.3 2.3 0 1 1-1.2-2V4.3L6.2 5.6v6.6a2.3 2.3 0 1 1-1.2-2V3.2Z"/></svg>
+          com música
+        </span>
+      </div>
     </div>
   </div>
+
+  <span class="opener-flash" data-flash aria-hidden="true"></span>
 </div>
 
 <!-- Música de fundo: Canon in D (Pachelbel), gravação de Kevin MacLeod, CC BY 3.0 -->
