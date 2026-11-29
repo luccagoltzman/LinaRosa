@@ -31,8 +31,60 @@ function render() {
     btn.setAttribute("aria-pressed", String(playing));
     btn.setAttribute("aria-label", playing ? "Pausar música" : "Tocar música");
   });
-  const state = $("[data-music-state]");
-  if (state) state.textContent = playing ? "Tocando agora" : "Toque para ouvir";
+}
+
+/* ---------- Player: tempo, barra de progresso e avanço ---------- */
+const formatTime = s => {
+  if (!Number.isFinite(s)) return "0:00";
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+};
+
+function initPlayer() {
+  const fill = $("[data-music-progress]");
+  const bar = $("[data-music-seek]");
+  const current = $("[data-music-current]");
+  const duration = $("[data-music-duration]");
+  if (!bar) return;
+
+  const update = () => {
+    const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
+    fill.style.transform = `scaleX(${ratio})`;
+    current.textContent = formatTime(audio.currentTime);
+    bar.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+  };
+
+  audio.addEventListener("timeupdate", update);
+  audio.addEventListener("loadedmetadata", () => {
+    duration.textContent = formatTime(audio.duration);
+    update();
+  });
+  if (audio.duration) duration.textContent = formatTime(audio.duration);
+
+  // Toque/arraste na barra para avançar ou voltar.
+  const seekTo = clientX => {
+    if (!audio.duration) return;
+    const r = bar.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    audio.currentTime = ratio * audio.duration;
+    update();
+  };
+
+  bar.addEventListener("pointerdown", e => {
+    bar.setPointerCapture(e.pointerId);
+    seekTo(e.clientX);
+    const move = ev => seekTo(ev.clientX);
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", move), { once: true });
+  });
+
+  // Setas do teclado avançam/voltam 5 segundos.
+  bar.addEventListener("keydown", e => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    audio.currentTime = Math.max(0, audio.currentTime + (e.key === "ArrowRight" ? 5 : -5));
+    update();
+  });
 }
 
 export function playMusic() {
@@ -78,11 +130,7 @@ export function initMusic() {
 
   ["play", "pause"].forEach(evt => audio.addEventListener(evt, render));
 
-  // Barra de progresso do player da seção de música.
-  const bar = $("[data-music-progress]");
-  audio.addEventListener("timeupdate", () => {
-    if (bar && audio.duration) bar.style.transform = `scaleX(${audio.currentTime / audio.duration})`;
-  });
+  initPlayer();
 
   $$("[data-music-toggle]").forEach(btn => {
     btn.addEventListener("click", () => (audio.paused ? playMusic() : pauseMusic()));
